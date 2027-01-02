@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>아기 모델 뷰어 · 우다다! 기저귀 대질주</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧸</text></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/viewer.css" />
+  </head>
+  <body class="viewer">
+    <main id="stage">
+      <canvas id="view"></canvas>
+      <a class="linkbtn ghost" id="back" href="./">← 게임으로</a>
+      <div id="stats"></div>
+      <div id="help">
+        <span><kbd>드래그</kbd> 돌리기</span>
+        <span><kbd>휠</kbd> 확대</span>
+        <span><kbd>오른쪽 드래그</kbd> 옮기기</span>
+        <span><kbd>더블클릭</kbd> 그 부분 가까이</span>
+      </div>
+    </main>
+
+    <aside id="panel">
+      <h1>🧸 아기 모델 뷰어</h1>
+
+      <section>
+        <h2>아기</h2>
+        <div id="uiLook" class="chips two"></div>
+      </section>
+
+      <section>
+        <h2>배치</h2>
+        <div id="uiLayout" class="seg"></div>
+      </section>
+
+      <section>
+        <h2>자세</h2>
+        <div id="uiPose" class="chips three"></div>
+        <div class="line">
+          <button id="btnPlay"></button>
+          <label for="speed">속도 <b id="speedVal"></b></label>
+          <input type="range" id="speed" min="0.1" max="1.5" step="0.05" />
+        </div>
+      </section>
+
+      <section>
+        <h2>보기</h2>
+        <div id="uiView" class="seg"></div>
+        <div class="chips three">
+          <button id="btnBones">🦴 뼈대</button>
+          <button id="btnSpin">🔄 회전</button>
+          <button id="btnDark">🌙 어둡게</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>카메라</h2>
+        <div id="uiPart" class="chips three"></div>
+        <div id="uiAngle" class="seg"></div>
+      </section>
+
+      <section>
+        <button id="btnShot" class="wide">📸 지금 화면을 PNG로 저장</button>
+      </section>
+
+      <p class="note">
+        <kbd>1</kbd>–<kbd>4</kbd> 아기 · <kbd>←</kbd><kbd>→</kbd> 자세 · <kbd>Space</kbd> 멈춤 · <kbd>F</kbd> 전신<br />
+        생김새는 <code>src/render/babySculpt.js</code>의 숫자로 정해져요. 고쳐서 저장하면 이 화면이 그대로 다시 그려집니다.
+      </p>
+    </aside>
+
+    <div id="fatal" class="hidden"></div>
+    <script type="module" src="/src/viewer.js"></script>
+  </body>
+</html>

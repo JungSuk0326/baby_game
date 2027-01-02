@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>우다다! 기저귀 대질주</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👶</text></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <!-- ===================== in-race HUD ===================== -->
+    <div id="hud" class="hidden">
+      <div class="card course">
+        <div class="course-title" id="hudStage"></div>
+        <ol id="hudCourse"></ol>
+      </div>
+
+      <div class="topmid">
+        <div class="pill rank"><b id="hudRank">1</b><span>등</span><i>/ 4</i></div>
+        <div class="pill time" id="hudTime">0.0</div>
+      </div>
+
+      <div class="card next">
+        <div class="next-label">다음 목표</div>
+        <div class="next-name"><span id="hudNextIcon"></span> <span id="hudNextName"></span></div>
+        <div class="next-dist"><b id="hudNextDist">0</b> m</div>
+      </div>
+
+      <div class="balance" id="balance">
+        <div class="status" id="hudStatus"></div>
+        <div class="gauge-row">
+          <kbd id="keyA">A</kbd>
+          <div class="gauge">
+            <div class="gauge-mid"></div>
+            <div class="gauge-face" id="gaugeFace">👶</div>
+          </div>
+          <kbd id="keyD">D</kbd>
+        </div>
+        <div class="gauge-hint" id="gaugeHint">아기가 기우는 반대쪽 키로 균형 잡기</div>
+      </div>
+
+      <div class="keys" id="hudKeys">
+        <span><kbd>🖱️</kbd> 방향</span>
+        <span><kbd>W</kbd> 아장아장</span>
+        <span><kbd>Shift</kbd> 우다다</span>
+        <span><kbd>A</kbd><kbd>D</kbd> 균형</span>
+        <span><kbd>S</kbd> 엉덩이 슬라이드</span>
+        <span><kbd>Space</kbd> 점프</span>
+      </div>
+
+      <div id="toast"></div>
+      <div id="countdown"></div>
+      <div id="mash" class="hidden">
+        <div class="mash-title">꽈당!</div>
+        <div class="mash-key"><kbd>Space</kbd> 연타해서 일어나기!</div>
+        <div class="mash-bar"><i id="mashFill"></i></div>
+      </div>
+      <div id="spectate" class="hidden">👀 AI 구경 중 · <kbd>Esc</kbd> 메뉴로</div>
+    </div>
+
+    <!-- ===================== main menu ===================== -->
+    <div id="menu">
+      <header>
+        <div class="logo">
+          <span class="logo-small">아장아장 뒤뚱뒤뚱</span>
+          <h1><span>우다다!</span> 기저귀 대질주</h1>
+          <p>기저귀만 입고 온 집안을 질주! 찍고, 찍고, 찍고… <b>소파에 제일 먼저 앉는 아기</b>가 이긴다.</p>
+        </div>
+        <div class="howto card">
+          <h3>조작법</h3>
+          <ul>
+            <li><kbd>🖱️ 마우스</kbd><span>보는 방향으로 달려요</span></li>
+            <li><kbd>W</kbd><span>아장아장 (안 넘어져요)</span></li>
+            <li><kbd>Shift</kbd><span>우다다! 빠르지만 뒤뚱뒤뚱</span></li>
+            <li><kbd>A</kbd><kbd>D</kbd><span>기우는 반대쪽으로 균형 잡기</span></li>
+            <li><kbd>S</kbd><span>엉덩방아 슬라이드 · 식탁 밑 통과</span></li>
+            <li><kbd>Space</kbd><span>점프 · 넘어지면 연타!</span></li>
+          </ul>
+          <p class="tip">💡 우다다 중에 급커브를 틀면 바깥으로 쏠려요. <b>도는 쪽 키</b>(오른쪽 커브 = D)를 같이 눌러 주세요.</p>
+        </div>
+      </header>
+
+      <footer>
+        <div class="stages" id="stageCards"></div>
+        <div class="options">
+          <div class="opt">
+            <label>난이도</label>
+            <div class="seg" id="diffSeg">
+              <button data-v="0">쉬움</button>
+              <button data-v="1">보통</button>
+              <button data-v="2">어려움</button>
+            </div>
+          </div>
+          <div class="opt">
+            <label>마우스 감도</label>
+            <input type="range" id="sens" min="0.3" max="2.5" step="0.05" />
+          </div>
+          <div class="opt">
+            <a class="linkbtn" href="viewer.html">🧸 아기 모델 보기</a>
+          </div>
+          <div class="opt">
+            <button class="ghost" id="btnWatch">👀 AI 구경하기</button>
+            <button class="ghost" id="btnMute">🔊 소리</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ===================== pause ===================== -->
+    <div id="pause" class="overlay hidden">
+      <div class="panel">
+        <h2>잠깐 쉬는 중 🍼</h2>
+        <p>화면을 클릭하면 마우스가 다시 잡혀요.</p>
+        <div class="row">
+          <button class="big" id="btnResume">계속 달리기</button>
+        </div>
+        <div class="row">
+          <button id="btnRestart">처음부터</button>
+          <button id="btnQuit">메뉴로</button>
+        </div>
+        <div class="opt center">
+          <label>마우스 감도</label>
+          <input type="range" id="sens2" min="0.3" max="2.5" step="0.05" />
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== results ===================== -->
+    <div id="results" class="overlay side hidden">
+      <div class="panel">
+        <div class="res-medal" id="resMedal">🥇</div>
+        <h2 id="resTitle">소파 1등!</h2>
+        <p id="resSub"></p>
+        <ol id="resList"></ol>
+        <div class="row">
+          <button class="big" id="btnNext">다음 집으로 ▶</button>
+        </div>
+        <div class="row">
+          <button id="btnAgain">다시 달리기</button>
+          <button id="btnMenu">메뉴로</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fatal" class="hidden"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
